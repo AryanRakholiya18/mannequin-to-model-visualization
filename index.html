@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Before & After Image Transformation</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f9f9f9, #f2f2f2);
+      padding: 40px 20px;
+      color: #111;
+    }
+
+    /* --- Title Section --- */
+    .title-section {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .title-section h1 {
+      font-size: 30px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .title-section p {
+      font-size: 16px;
+      color: #555;
+      margin-top: 10px;
+    }
+
+    /* --- Sliders Layout --- */
+    .wrapper {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .container {
+      position: relative;
+      width: 320px;
+      height: 480px;
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.25);
+      background: #000;
+      user-select: none;
+    }
+
+    .container img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .after-img {
+      clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+      transition: clip-path 0s;
+    }
+
+    /* --- Slider Line --- */
+    .slider-line {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 2px;
+      height: 100%;
+      background: #fff;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+    }
+
+    /* --- Circle Handle --- */
+    .handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #000;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+      border: 2px solid #fff;
+      pointer-events: none;
+    }
+
+    .label {
+      position: absolute;
+      top: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .label.before { left: 10px; }
+    .label.after { right: 10px; }
+
+    /* --- Footer Caption --- */
+    .footer-caption {
+      text-align: center;
+      font-size: 15px;
+      color: #333;
+      max-width: 600px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .wrapper {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🏷️ Title Section -->
+  <div class="title-section">
+    <h1>Before & After Image Transformation</h1>
+    <p>Swipe the handle to see the difference!</p>
+  </div>
+
+  <!-- 🖼️ 3 Sliders Section -->
+  <div class="wrapper">
+
+    <!-- 1️⃣ Slider -->
+    <div class="container" id="slider1">
+      <img src="https://i.postimg.cc/NMbLKBkN/1762775083104.jpg" alt="Before 1" class="before-img">
+      <img src="https://i.postimg.cc/cHP2M8hf/1762775083127.jpg" alt="After 1" class="after-img" id="after1">
+      <div class="slider-line" id="line1"></div>
+      <div class="handle" id="handle1"><span>&lt;&gt;</span></div>
+      <div class="label before">Before</div>
+      <div class="label after">After</div>
+    </div>
+
+    <!-- 2️⃣ Slider -->
+    <div class="container" id="slider2">
+      <img src="https://i.postimg.cc/hPVvmLsr/1762775083119.jpg" alt="Before 2" class="before-img">
+      <img src="https://i.postimg.cc/mgGRWKQs/1762775083147.jpg" alt="After 2" class="after-img" id="after2">
+      <div class="slider-line" id="line2"></div>
+      <div class="handle" id="handle2"><span>&lt;&gt;</span></div>
+      <div class="label before">Before</div>
+      <div class="label after">After</div>
+    </div>
+
+    <!-- 3️⃣ Slider -->
+    <div class="container" id="slider3">
+      <img src="https://i.postimg.cc/pVzRc2jx/1762775083095.jpg" alt="Before 3" class="before-img">
+      <img src="https://i.postimg.cc/Wbmpz2pd/1762775083137.jpg" alt="After 3" class="after-img" id="after3">
+      <div class="slider-line" id="line3"></div>
+      <div class="handle" id="handle3"><span>&lt;&gt;</span></div>
+      <div class="label before">Before</div>
+      <div class="label after">After</div>
+    </div>
+
+  </div>
+
+  <!-- 🪶 Footer Caption -->
+  <div class="footer-caption">
+    <p>Mannequin to Model Outfit Visualization using Photoshop & AI Tools</p>
+  </div>
+
+  <script>
+    function createSlider(containerId, afterId, lineId, handleId) {
+      const container = document.getElementById(containerId);
+      const afterImg = document.getElementById(afterId);
+      const line = document.getElementById(lineId);
+      const handle = document.getElementById(handleId);
+      let isDragging = false;
+
+      function moveSlider(x) {
+        const rect = container.getBoundingClientRect();
+        let offsetX = x - rect.left;
+        if (offsetX < 0) offsetX = 0;
+        if (offsetX > rect.width) offsetX = rect.width;
+        const percent = (offsetX / rect.width) * 100;
+
+        afterImg.style.clipPath = `polygon(0 0, ${percent}% 0, ${percent}% 100%, 0 100%)`;
+        line.style.left = `${percent}%`;
+        handle.style.left = `${percent}%`;
+      }
+
+      // Mouse Events
+      line.addEventListener("mousedown", () => isDragging = true);
+      window.addEventListener("mouseup", () => isDragging = false);
+      window.addEventListener("mousemove", (e) => {
+        if (isDragging) moveSlider(e.clientX);
+      });
+
+      // Touch Events
+      line.addEventListener("touchstart", () => isDragging = true);
+      window.addEventListener("touchend", () => isDragging = false);
+      window.addEventListener("touchmove", (e) => {
+        if (isDragging) moveSlider(e.touches[0].clientX);
+      });
+    }
+
+    // Initialize all 3 sliders correctly
+    createSlider("slider1", "after1", "line1", "handle1");
+    createSlider("slider2", "after2", "line2", "handle2");
+    createSlider("slider3", "after3", "line3", "handle3");
+  </script>
+</body>
+</html>
